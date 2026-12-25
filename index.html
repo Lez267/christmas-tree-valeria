@@ -194,16 +194,16 @@
     stroke-linejoin: round;
   }
 
-  /* Subtle bottom gift bar (bottom-left on desktop so "FELIZ NAVIDAD AMOR" in the snow stays 100% clear!) */
+  /* Subtle bottom gift bar (bottom-left on desktop/landscape, ultra-clean below snow text on portrait!) */
   .gift-dock-wrap {
     position: fixed;
     left: 50%;
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: max(6px, env(safe-area-inset-bottom));
     transform: translateX(-50%);
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     width: min(94vw, 390px);
     pointer-events: none;
   }
@@ -212,8 +212,10 @@
       left: 18px;
       bottom: 16px;
       transform: none;
+      flex-direction: column;
       align-items: flex-start;
       width: auto;
+      gap: 5px;
     }
     .dock-hint {
       text-align: left;
@@ -224,19 +226,24 @@
   .dock-hint {
     font-family: var(--serif);
     font-style: italic;
-    font-size: 13px;
-    color: rgba(249, 240, 222, 0.92);
+    font-size: 11.5px;
+    color: rgba(249, 240, 222, 0.88);
     text-shadow: 0 1px 8px rgba(2, 6, 20, 0.95);
     text-align: center;
     padding: 0 10px;
+  }
+  @media (min-width: 760px) {
+    .dock-hint {
+      font-size: 12.5px;
+    }
   }
 
   .gift-dock {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 8px 14px;
+    gap: 8px;
+    padding: 6px 11px;
     border-radius: 9px;
     background: rgba(5, 11, 29, 0.78);
     border: 1px solid rgba(235, 214, 172, 0.28);
@@ -245,8 +252,8 @@
 
   .gift-pill {
     position: relative;
-    width: 42px;
-    height: 40px;
+    width: 38px;
+    height: 36px;
     border-radius: 6px;
     border: 1px solid rgba(244, 232, 208, 0.18);
     background: rgba(255, 250, 240, 0.05);
@@ -260,6 +267,16 @@
     justify-content: center;
     gap: 3px;
     transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  @media (min-width: 760px) and (min-height: 520px) {
+    .gift-dock { gap: 10px; padding: 8px 14px; }
+    .gift-pill { width: 42px; height: 40px; }
+  }
+  @media (max-height: 500px) and (min-width: 760px) {
+    .gift-dock-wrap { left: 12px; bottom: 8px; gap: 3px; }
+    .dock-hint { font-size: 10.5px; }
+    .gift-dock { gap: 6px; padding: 5px 8px; }
+    .gift-pill { width: 34px; height: 32px; font-size: 10px; }
   }
   .gift-pill:hover {
     transform: translateY(-2px);
@@ -3188,7 +3205,11 @@ void main(){
     // Glowing golden Wish words standing in the snow in front of the presents!
     const words = (CONFIG.snowWish || 'FELIZ NAVIDAD AMOR').toUpperCase();
     const scrambleRng = mulberry32(Math.floor(t * 15) + 1);
-    const spacing = words.length > 15 ? 0.098 : 0.114;
+    const isPortWish = W < H;
+    const spacing = isPortWish ? 0.072 : (words.length > 15 ? 0.098 : 0.114);
+    const wishBaseY = isPortWish ? 0.14 : 0.065;
+    const wishZ = isPortWish ? 1.68 : 1.82;
+    const wishSizeMul = isPortWish ? 0.062 : (words.length > 15 ? 0.082 : 0.094);
     for (let i = 0; i < words.length; i++) {
       const ch = words[i];
       if (ch === ' ') continue;
@@ -3200,11 +3221,11 @@ void main(){
       const jump = 0.10 * Math.exp(-5 * age) * Math.abs(Math.sin(11 * age));
       const glow = 1.0 + 2.2 * Math.exp(-6 * Math.max(age - 0.34, 0)) + 0.18 * Math.sin(4 * t - i);
       const wx = (i - words.length * 0.5 + 0.5) * spacing;
-      const cp = mulMat4Vec4(PV, wx, 0.065 + jump, 1.82, 1);
+      const cp = mulMat4Vec4(PV, wx, wishBaseY + jump, wishZ, 1);
       if (cp[3] <= 0.1) continue;
       const sx = (cp[0] / cp[3] * 0.5 + 0.5) * W;
       const sy = (0.5 - cp[1] / cp[3] * 0.5) * H;
-      const size = (words.length > 15 ? 0.082 : 0.094) * focalScale / cp[3];
+      const size = wishSizeMul * focalScale / cp[3];
       const layer = nFlakeLayers + (code - 33);
       flakeSortTmp.push([sx, sy, size, 0.0, 1.25 * glow, 0.95 * glow, 0.45 * glow, 1.0, layer, 0.8]);
     }
@@ -4103,10 +4124,11 @@ void main(){
     const targetCols = isLandscape ? 176 : 114;
     const chFromH = H / targetRows;
     const chFromW = (W / targetCols) * 1.5;
-    CH = Math.max(8, Math.min(14, Math.round(Math.min(chFromH, chFromW))));
-    CW = Math.max(5, Math.round(CH / 1.5));
-    COLS = Math.max(76, Math.floor(W / CW));
-    ROWS = Math.max(72, Math.floor(H / CH));
+    const minCH = H < 520 ? 5 : 8;
+    CH = Math.max(minCH, Math.min(14, Math.round(Math.min(chFromH, chFromW))));
+    CW = Math.max(4, Math.round(CH / 1.5));
+    COLS = Math.max(1, Math.floor(W / CW));
+    ROWS = Math.max(1, Math.floor(H / CH));
     SX = COLS * 4;
     SY = ROWS * 6;
 
