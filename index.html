@@ -120,6 +120,19 @@
     color: rgba(206, 218, 242, 0.65);
     letter-spacing: 0.04em;
   }
+  .start-rotate-note {
+    display: none;
+    margin-top: 8px;
+    font-family: var(--sans);
+    font-size: 10.8px;
+    color: rgba(235, 214, 172, 0.72);
+    letter-spacing: 0.03em;
+  }
+  @media (max-width: 900px) and (orientation: portrait) {
+    .start-rotate-note {
+      display: block;
+    }
+  }
 
   /* Subtle post-intro controls */
   #hud {
@@ -804,6 +817,7 @@
   <div class="start-title" id="startTitle">Feliz Navidad, amor</div>
   <button class="start-btn" id="btnStart" type="button">Encender el árbol</button>
   <div class="start-note">Sube un poquito el volumen</div>
+  <div class="start-rotate-note">Te recomiendo verlo en horizontal</div>
 </div>
 
 <button id="btnSkipIntro" type="button" aria-hidden="true" title="Saltar animación e ir a los regalos">Saltar &rsaquo;</button>
@@ -980,7 +994,7 @@
     snowmanDialogue: [
       'Shh, shh... sí, tú, Valeria...',
       'Eyyy, ¿te cuento un secreto? Pero no se lo digas a Ale, eh...',
-      'Me dijo que en verdad le encantas demasiado y que lo haces ser muy feliz, él en la vida quiere todooo contigo...',
+      'El otro día me estaba contando que en verdad le encantas demasiado y que lo haces ser muy feliz, él en la vida quiere todooo contigo...',
       'Y no se va a rendir jamás hasta que... bueno, ya no te puedo decir más, pero te lo puedo resumir en que él quiere toda una vida contigo...',
       'Le haces sentir una paz y una tranquilidad que él ama demasiado de ti... le haces sentir mil cosas a ese chico.',
       'Bueno Val, yo te dejo jeje, no sea que se dé cuenta que te dijeee jeje, bye byee.',
